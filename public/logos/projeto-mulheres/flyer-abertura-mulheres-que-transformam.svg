@@ -20,9 +20,9 @@
 <rect x="520" y="1000" width="90" height="26" rx="5" fill="#f77aa6"/>
 <rect x="620" y="1000" width="90" height="26" rx="5" fill="#f77aa6"/>
 <rect x="420" y="1000" width="40" height="26" rx="5" fill="#f77aa6"/>
-<rect x="440" y="742" width="170" height="104" rx="6" fill="#fff" stroke="#e9b192" stroke-width="6"/>
-<rect x="458" y="760" width="64" height="8" rx="3" fill="#cbd5e1"/><rect x="458" y="778" width="64" height="8" rx="3" fill="#cbd5e1"/><rect x="458" y="796" width="48" height="8" rx="3" fill="#cbd5e1"/>
-<rect x="536" y="758" width="60" height="70" rx="6" fill="#fb923c"/><circle cx="566" cy="793" r="14" fill="#ffe6d8"/>
+<rect x="395" y="742" width="170" height="104" rx="6" fill="#fff" stroke="#e9b192" stroke-width="6"/>
+<rect x="413" y="760" width="64" height="8" rx="3" fill="#cbd5e1"/><rect x="413" y="778" width="64" height="8" rx="3" fill="#cbd5e1"/><rect x="413" y="796" width="48" height="8" rx="3" fill="#cbd5e1"/>
+<rect x="491" y="758" width="60" height="70" rx="6" fill="#fb923c"/><circle cx="521" cy="793" r="14" fill="#ffe6d8"/>
 <rect x="120" y="880" width="250" height="12" rx="4" fill="#c9844a"/>
 <rect x="136" y="838" width="26" height="42" rx="5" fill="#a78bfa"/><rect x="170" y="852" width="30" height="28" rx="5" fill="#fcd34d"/>
 <rect x="260" y="846" width="34" height="34" rx="6" fill="#fde68a"/><rect x="302" y="824" width="44" height="56" rx="6" fill="#e9d5ff"/>
