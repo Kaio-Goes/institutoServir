@@ -35,6 +35,10 @@ export const mulheresInscricoes = {
       endereco: "AR 13, Área Especial 05 – Sobradinho II",
     },
     {
+      nome: "Administração Regional de Sobradinho II",
+      endereco: "AR 13, Área Especial 1 (Setor Administrativo) – Sobradinho II",
+    },
+    {
       nome: "CEPAV",
       endereco:
         "Quadra Central, Área Administrativa, Bloco B (antiga CEB) – Sobradinho I",
