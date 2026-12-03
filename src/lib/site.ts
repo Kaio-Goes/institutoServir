@@ -16,7 +16,38 @@ export const site = {
 } as const;
 
 export const mulheresInscricoes = {
-  periodo: "22 a 26 de dezembro",
+  periodo: "26 de novembro a 22 de dezembro",
+  pontos: [
+    {
+      nome: "Conselho Tutelar de Sobradinho I",
+      endereco: "Quadra 13, CL 28 – Sobradinho I",
+    },
+    {
+      nome: "Conselho Tutelar de Sobradinho II",
+      endereco: "AR 13, Conjunto 02, Casa 09 – Sobradinho II",
+    },
+    {
+      nome: "Conselho Tutelar da Fercal",
+      endereco: "DF-150, Km 12, Quadra 11, Casa 14 – Engenho Velho, Fercal",
+    },
+    {
+      nome: "CRAS de Sobradinho II",
+      endereco: "AR 13, Área Especial 05 – Sobradinho II",
+    },
+    {
+      nome: "CEPAV",
+      endereco:
+        "Quadra Central, Área Administrativa, Bloco B (antiga CEB) – Sobradinho I",
+    },
+    {
+      nome: "Casa da Mulher Brasileira",
+      endereco: "AE 06 COER, Quadra 01, Setor Oeste – Sobradinho II",
+    },
+    {
+      nome: "Instituto Servir",
+      endereco: "AR 13, Conjunto 20, Lote 01 – Sobradinho II",
+    },
+  ],
   telefones: "(61) 99181-4545 / 99121-4182",
   whatsappNumber: "5561991814545",
 } as const;

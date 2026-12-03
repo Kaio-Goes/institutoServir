@@ -183,8 +183,27 @@ export default function HomePage() {
                 financeira e empreendedorismo para mulheres. São 150 vagas em
                 Sobradinho II, com Espaço Kids para os filhos das participantes.
               </p>
+              <h3 className="mt-6 font-display text-xl font-semibold text-ink">
+                Onde se inscrever
+              </h3>
+              <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {mulheresInscricoes.pontos.map((ponto) => (
+                  <li key={ponto.nome} className="flex gap-2">
+                    <Icon
+                      name="pin"
+                      className="mt-1 h-4 w-4 shrink-0 text-brand"
+                    />
+                    <span className="text-sm leading-snug text-muted">
+                      <strong className="block font-display text-base font-semibold text-ink">
+                        {ponto.nome}
+                      </strong>
+                      {ponto.endereco}
+                    </span>
+                  </li>
+                ))}
+              </ul>
               <p className="mt-4 font-display text-lg font-semibold text-ink">
-                Informações e inscrições: {mulheresInscricoes.telefones}
+                Informações: {mulheresInscricoes.telefones}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <ButtonLink
@@ -206,7 +225,7 @@ export default function HomePage() {
             </div>
             <Photo
               src="/fotos/mulheres-transformam-inscricoes.png"
-              alt="Flyer do projeto Mulheres que Transformam: inscrições abertas de 22 a 26 de dezembro"
+              alt="Flyer do projeto Mulheres que Transformam: inscrições abertas de 26 de novembro a 22 de dezembro"
               fit="contain"
               sizes="(min-width: 1024px) 340px, 80vw"
               className="mx-auto aspect-[4/5] w-full max-w-[340px] rotate-2"
