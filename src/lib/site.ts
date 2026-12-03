@@ -15,6 +15,12 @@ export const site = {
   facebook: "https://www.facebook.com/InstitutoServirBSB",
 } as const;
 
+export const mulheresInscricoes = {
+  periodo: "22 a 26 de dezembro",
+  telefones: "(61) 99181-4545 / 99121-4182",
+  whatsappNumber: "5561991814545",
+} as const;
+
 export function whatsappLink(message?: string) {
   const base = `https://wa.me/${site.whatsappNumber}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;

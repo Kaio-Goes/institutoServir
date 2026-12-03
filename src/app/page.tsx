@@ -18,7 +18,7 @@ import {
   SectionHeading,
 } from "@/components/ui";
 import { galleryPhotos, projects } from "@/lib/projects";
-import { whatsappLink } from "@/lib/site";
+import { mulheresInscricoes, whatsappLink } from "@/lib/site";
 
 const facts = [
   { value: 60, label: "mulheres atendidas na Roda de Conversa" },
@@ -161,6 +161,58 @@ export default function HomePage() {
             </span>
           ))}
         </div>
+      </section>
+
+      <section
+        aria-label="Inscrições abertas"
+        className="mx-auto max-w-6xl px-5 pt-14"
+      >
+        <Reveal>
+          <div className="toon-frame relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_340px]">
+            <Sparkle className="absolute right-6 top-6 hidden h-8 w-8 animate-twinkle text-brand lg:block" />
+            <div>
+              <span className="toon-tag -rotate-2">Inscrições abertas</span>
+              <h2 className="mt-5 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+                Mulheres que Transformam:{" "}
+                <span className="text-brand">
+                  inscrições de {mulheresInscricoes.periodo}
+                </span>
+              </h2>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+                Cursos gratuitos de qualificação profissional, educação
+                financeira e empreendedorismo para mulheres. São 150 vagas em
+                Sobradinho II, com Espaço Kids para os filhos das participantes.
+              </p>
+              <p className="mt-4 font-display text-lg font-semibold text-ink">
+                Informações e inscrições: {mulheresInscricoes.telefones}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <ButtonLink
+                  href={`https://wa.me/${mulheresInscricoes.whatsappNumber}?text=${encodeURIComponent(
+                    "Olá! Quero fazer minha inscrição no projeto Mulheres que Transformam.",
+                  )}`}
+                  external
+                >
+                  <Icon name="whatsapp" className="h-5 w-5" />
+                  Quero me inscrever
+                </ButtonLink>
+                <ButtonLink
+                  href="/projetos#mulheres-que-transformam"
+                  variant="ghost"
+                >
+                  Conhecer o projeto
+                </ButtonLink>
+              </div>
+            </div>
+            <Photo
+              src="/fotos/mulheres-transformam-inscricoes.png"
+              alt="Flyer do projeto Mulheres que Transformam: inscrições abertas de 22 a 26 de dezembro"
+              fit="contain"
+              sizes="(min-width: 1024px) 340px, 80vw"
+              className="mx-auto aspect-[4/5] w-full max-w-[340px] rotate-2"
+            />
+          </div>
+        </Reveal>
       </section>
 
       <section
