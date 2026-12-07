@@ -5,7 +5,7 @@
 
 // Troque por um texto longo e aleatório. O MESMO valor vai na variável
 // GOOGLE_SHEETS_WEBHOOK_SECRET do site.
-const SECRET = 'x'  ';
+const SECRET = '0d6b8a790bdfbe63cf78adcb26163415df08277a9fd3ece2dc493dcd813b3620';
 
 const SHEET_NAME = 'Inscrições';
 

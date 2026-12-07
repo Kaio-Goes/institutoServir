@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { enviarInscricaoMulheres } from "@/app/inscricao/actions";
 import { Icon } from "@/components/Icon";
 import {
@@ -8,40 +8,26 @@ import {
   escolaridades,
   estadosCivis,
   initialInscricaoState,
+  maskCep,
+  maskCpf,
+  maskPhone,
+  maskRg,
+  readInscricao,
+  rules,
+  ufs,
+  validateInscricao,
 } from "@/lib/inscricao";
 import { mulheresInscricoes } from "@/lib/site";
 
 const field =
-  "mt-2 w-full rounded-xl border-[3px] border-outline bg-bg-2 px-4 py-3 text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none aria-[invalid=true]:border-sky-soft";
+  "mt-2 w-full rounded-xl border-[3px] border-outline bg-bg-2 px-4 py-3 text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-500/10";
 const label = "font-display text-lg font-medium text-ink";
-const legend = "font-display text-lg font-medium text-ink";
 const choice =
   "flex cursor-pointer items-center gap-2 rounded-xl border-[3px] border-outline bg-bg-2 px-4 py-2.5 font-semibold text-ink transition-colors has-[:checked]:border-brand has-[:checked]:bg-brand/15";
+const choiceInvalid = "!border-red-400 bg-red-500/10";
 
-function maskCpf(v: string) {
-  return v
-    .replace(/\D/g, "")
-    .slice(0, 11)
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-}
-
-function maskPhone(v: string) {
-  const d = v.replace(/\D/g, "").slice(0, 11);
-  if (d.length <= 2) return d;
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10)
-    return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-}
-
-function maskCep(v: string) {
-  return v
-    .replace(/\D/g, "")
-    .slice(0, 8)
-    .replace(/(\d{5})(\d)/, "$1-$2");
-}
+// Campo do formulário -> regra de validação correspondente.
+const ruleFor: Record<string, string> = { escolaridadeOutro: "escolaridade" };
 
 function Section({
   n,
@@ -68,7 +54,11 @@ function Section({
 function FieldError({ id, msg }: { id: string; msg?: string }) {
   if (!msg) return null;
   return (
-    <p id={`${id}-erro`} className="mt-1.5 text-sm font-bold text-sky-soft">
+    <p
+      id={`${id}-erro`}
+      className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-red-400"
+    >
+      <span aria-hidden="true">⚠</span>
       {msg}
     </p>
   );
@@ -79,22 +69,76 @@ export function InscricaoForm() {
     enviarInscricaoMulheres,
     initialInscricaoState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const [filhos, setFilhos] = useState("");
   const [escolaridade, setEscolaridade] = useState("");
-  const e = state.errors;
+  // Erros calculados no navegador. "" = campo conferido e ok.
+  const [local, setLocal] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState("");
+
+  const errorOf = (name: string) =>
+    name in local ? local[name] : state.errors[name];
+
+  function check(name: string) {
+    const key = ruleFor[name] ?? name;
+    const rule = rules[key];
+    if (!rule || !formRef.current) return;
+    const msg = rule(readInscricao(new FormData(formRef.current)));
+    setLocal((prev) => ({ ...prev, [key]: msg }));
+  }
+
+  function onBlur(ev: React.FocusEvent<HTMLFormElement>) {
+    const t = ev.target as unknown as HTMLInputElement;
+    if (t.name && t.type !== "radio" && t.type !== "checkbox") check(t.name);
+  }
+
+  function onChange(ev: React.ChangeEvent<HTMLFormElement>) {
+    const t = ev.target as unknown as HTMLInputElement;
+    if (!t.name) return;
+    const key = ruleFor[t.name] ?? t.name;
+    // Escolhas validam na hora; campos de texto só reavaliam se já tinham erro.
+    if (t.type === "radio" || t.type === "checkbox" || t.tagName === "SELECT" || errorOf(key))
+      check(t.name);
+  }
 
   function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     // Envia sem o reset automático do formulário, para não apagar o que a
     // participante digitou caso algum campo precise de correção.
     ev.preventDefault();
     const data = new FormData(ev.currentTarget);
+    const errors = validateInscricao(readInscricao(data));
+    const keys = Object.keys(errors);
+    if (keys.length > 0) {
+      const all: Record<string, string> = {};
+      for (const k of Object.keys(rules)) all[k] = errors[k] ?? "";
+      setLocal(all);
+      setSubmitError(
+        keys.length === 1
+          ? "Falta corrigir 1 campo, destacado em vermelho."
+          : `Falta corrigir ${keys.length} campos, destacados em vermelho.`,
+      );
+      const first = ev.currentTarget.querySelector<HTMLElement>(
+        `[name="${keys[0]}"]`,
+      );
+      first?.focus();
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    setLocal({});
+    setSubmitError("");
     startTransition(() => formAction(data));
   }
 
   function invalid(name: string) {
-    return e[name]
+    return errorOf(name)
       ? { "aria-invalid": true as const, "aria-describedby": `${name}-erro` }
       : {};
+  }
+
+  function masked(mask: (v: string) => string) {
+    return (ev: React.ChangeEvent<HTMLInputElement>) => {
+      ev.currentTarget.value = mask(ev.currentTarget.value);
+    };
   }
 
   if (state.status === "success") {
@@ -116,8 +160,18 @@ export function InscricaoForm() {
     );
   }
 
+  const banner =
+    submitError || (state.status === "error" ? state.message : "");
+
   return (
-    <form onSubmit={onSubmit} className="space-y-12">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      onBlur={onBlur}
+      onChange={onChange}
+      noValidate
+      className="space-y-12"
+    >
       {/* Armadilha para robôs: escondida de pessoas e leitores de tela. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -131,16 +185,24 @@ export function InscricaoForm() {
           <label htmlFor="nome" className={label}>
             Nome completo *
           </label>
-          <input id="nome" name="nome" required autoComplete="name" className={field} {...invalid("nome")} />
-          <FieldError id="nome" msg={e.nome} />
+          <input id="nome" name="nome" autoComplete="name" maxLength={120} className={field} {...invalid("nome")} />
+          <FieldError id="nome" msg={errorOf("nome")} />
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
           <div>
             <label htmlFor="nascimento" className={label}>
               Data de nascimento *
             </label>
-            <input id="nascimento" name="nascimento" type="date" required autoComplete="bday" className={field} {...invalid("nascimento")} />
-            <FieldError id="nascimento" msg={e.nascimento} />
+            <input
+              id="nascimento"
+              name="nascimento"
+              type="date"
+              min="1915-01-01"
+              autoComplete="bday"
+              className={field}
+              {...invalid("nascimento")}
+            />
+            <FieldError id="nascimento" msg={errorOf("nascimento")} />
           </div>
           <div>
             <label htmlFor="cpf" className={label}>
@@ -149,42 +211,65 @@ export function InscricaoForm() {
             <input
               id="cpf"
               name="cpf"
-              required
               inputMode="numeric"
               placeholder="000.000.000-00"
+              maxLength={14}
               className={field}
-              onChange={(ev) => (ev.currentTarget.value = maskCpf(ev.currentTarget.value))}
+              onChange={masked(maskCpf)}
               {...invalid("cpf")}
             />
-            <FieldError id="cpf" msg={e.cpf} />
+            <FieldError id="cpf" msg={errorOf("cpf")} />
           </div>
           <div>
             <label htmlFor="rg" className={label}>
               RG
             </label>
-            <input id="rg" name="rg" className={field} />
+            <input
+              id="rg"
+              name="rg"
+              inputMode="numeric"
+              placeholder="0.000.000"
+              maxLength={12}
+              className={field}
+              onChange={masked(maskRg)}
+              {...invalid("rg")}
+            />
+            <FieldError id="rg" msg={errorOf("rg")} />
           </div>
         </div>
         <div>
           <label htmlFor="endereco" className={label}>
             Endereço *
           </label>
-          <input id="endereco" name="endereco" required autoComplete="street-address" className={field} {...invalid("endereco")} />
-          <FieldError id="endereco" msg={e.endereco} />
+          <input
+            id="endereco"
+            name="endereco"
+            autoComplete="street-address"
+            placeholder="Quadra, conjunto, casa"
+            maxLength={150}
+            className={field}
+            {...invalid("endereco")}
+          />
+          <FieldError id="endereco" msg={errorOf("endereco")} />
         </div>
-        <div className="grid gap-5 sm:grid-cols-[1fr_90px_160px]">
+        <div className="grid gap-5 sm:grid-cols-[1fr_100px_160px]">
           <div>
             <label htmlFor="bairro" className={label}>
               Bairro / Cidade *
             </label>
-            <input id="bairro" name="bairro" required className={field} {...invalid("bairro")} />
-            <FieldError id="bairro" msg={e.bairro} />
+            <input id="bairro" name="bairro" maxLength={100} className={field} {...invalid("bairro")} />
+            <FieldError id="bairro" msg={errorOf("bairro")} />
           </div>
           <div>
             <label htmlFor="uf" className={label}>
-              UF
+              UF *
             </label>
-            <input id="uf" name="uf" defaultValue="DF" maxLength={2} className={`${field} uppercase`} />
+            <select id="uf" name="uf" defaultValue="DF" className={field} {...invalid("uf")}>
+              {ufs.map((u) => (
+                <option key={u}>{u}</option>
+              ))}
+            </select>
+            <FieldError id="uf" msg={errorOf("uf")} />
           </div>
           <div>
             <label htmlFor="cep" className={label}>
@@ -196,9 +281,12 @@ export function InscricaoForm() {
               inputMode="numeric"
               autoComplete="postal-code"
               placeholder="00000-000"
+              maxLength={9}
               className={field}
-              onChange={(ev) => (ev.currentTarget.value = maskCep(ev.currentTarget.value))}
+              onChange={masked(maskCep)}
+              {...invalid("cep")}
             />
+            <FieldError id="cep" msg={errorOf("cep")} />
           </div>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -210,21 +298,20 @@ export function InscricaoForm() {
               id="telefone"
               name="telefone"
               type="tel"
-              required
-              autoComplete="tel"
+              autoComplete="tel-national"
               placeholder="(61) 99999-9999"
               className={field}
-              onChange={(ev) => (ev.currentTarget.value = maskPhone(ev.currentTarget.value))}
+              onChange={masked(maskPhone)}
               {...invalid("telefone")}
             />
-            <FieldError id="telefone" msg={e.telefone} />
+            <FieldError id="telefone" msg={errorOf("telefone")} />
           </div>
           <div>
             <label htmlFor="email" className={label}>
               E-mail
             </label>
-            <input id="email" name="email" type="email" autoComplete="email" className={field} {...invalid("email")} />
-            <FieldError id="email" msg={e.email} />
+            <input id="email" name="email" type="email" autoComplete="email" maxLength={120} className={field} {...invalid("email")} />
+            <FieldError id="email" msg={errorOf("email")} />
           </div>
         </div>
       </Section>
@@ -232,27 +319,26 @@ export function InscricaoForm() {
       <Section n={2} title="Perfil socioeconômico">
         <p className="-mt-2 text-muted">Usado apenas para fins estatísticos.</p>
         <fieldset>
-          <legend className={legend}>Estado civil *</legend>
+          <legend className={label}>Estado civil *</legend>
           <div className="mt-3 flex flex-wrap gap-3">
             {estadosCivis.map((op) => (
-              <label key={op} className={choice}>
-                <input type="radio" name="estadoCivil" value={op} required className="accent-brand" />
+              <label key={op} className={`${choice} ${errorOf("estadoCivil") ? choiceInvalid : ""}`}>
+                <input type="radio" name="estadoCivil" value={op} className="accent-brand" />
                 {op}
               </label>
             ))}
           </div>
-          <FieldError id="estadoCivil" msg={e.estadoCivil} />
+          <FieldError id="estadoCivil" msg={errorOf("estadoCivil")} />
         </fieldset>
         <fieldset>
-          <legend className={legend}>Escolaridade *</legend>
+          <legend className={label}>Escolaridade *</legend>
           <div className="mt-3 flex flex-wrap gap-3">
             {escolaridades.map((op) => (
-              <label key={op} className={choice}>
+              <label key={op} className={`${choice} ${errorOf("escolaridade") && !escolaridade ? choiceInvalid : ""}`}>
                 <input
                   type="radio"
                   name="escolaridade"
                   value={op}
-                  required
                   className="accent-brand"
                   onChange={() => setEscolaridade(op)}
                 />
@@ -264,28 +350,29 @@ export function InscricaoForm() {
             <input
               name="escolaridadeOutro"
               aria-label="Qual escolaridade?"
-              placeholder="Qual?"
+              placeholder="Qual? Ex.: Técnico, EJA..."
+              maxLength={80}
               className={field}
+              {...invalid("escolaridade")}
             />
           )}
-          <FieldError id="escolaridade" msg={e.escolaridade} />
+          <FieldError id="escolaridade" msg={errorOf("escolaridade")} />
         </fieldset>
         <div>
           <label htmlFor="profissao" className={label}>
             Profissão / Ocupação
           </label>
-          <input id="profissao" name="profissao" className={field} />
+          <input id="profissao" name="profissao" maxLength={80} className={field} />
         </div>
         <fieldset>
-          <legend className={legend}>Possui filhos? *</legend>
+          <legend className={label}>Possui filhos? *</legend>
           <div className="mt-3 flex flex-wrap gap-3">
             {["Sim", "Não"].map((op) => (
-              <label key={op} className={choice}>
+              <label key={op} className={`${choice} ${errorOf("filhos") ? choiceInvalid : ""}`}>
                 <input
                   type="radio"
                   name="filhos"
                   value={op}
-                  required
                   className="accent-brand"
                   onChange={() => setFilhos(op)}
                 />
@@ -293,35 +380,45 @@ export function InscricaoForm() {
               </label>
             ))}
           </div>
-          <FieldError id="filhos" msg={e.filhos} />
+          <FieldError id="filhos" msg={errorOf("filhos")} />
         </fieldset>
         {filhos === "Sim" && (
           <>
             <div className="grid gap-5 sm:grid-cols-[140px_1fr]">
               <div>
                 <label htmlFor="quantosFilhos" className={label}>
-                  Quantos?
+                  Quantos? *
                 </label>
-                <input id="quantosFilhos" name="quantosFilhos" type="number" min={1} max={20} className={field} />
+                <input
+                  id="quantosFilhos"
+                  name="quantosFilhos"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={20}
+                  className={field}
+                  {...invalid("quantosFilhos")}
+                />
+                <FieldError id="quantosFilhos" msg={errorOf("quantosFilhos")} />
               </div>
               <div>
                 <label htmlFor="idadesFilhos" className={label}>
                   Idades
                 </label>
-                <input id="idadesFilhos" name="idadesFilhos" placeholder="Ex.: 3, 7 e 10 anos" className={field} />
+                <input id="idadesFilhos" name="idadesFilhos" placeholder="Ex.: 3, 7 e 10 anos" maxLength={80} className={field} />
               </div>
             </div>
             <fieldset>
-              <legend className={legend}>Precisa do Espaço Kids? *</legend>
+              <legend className={label}>Precisa do Espaço Kids? *</legend>
               <div className="mt-3 flex flex-wrap gap-3">
                 {["Sim", "Não"].map((op) => (
-                  <label key={op} className={choice}>
-                    <input type="radio" name="espacoKids" value={op} required className="accent-brand" />
+                  <label key={op} className={`${choice} ${errorOf("espacoKids") ? choiceInvalid : ""}`}>
+                    <input type="radio" name="espacoKids" value={op} className="accent-brand" />
                     {op}
                   </label>
                 ))}
               </div>
-              <FieldError id="espacoKids" msg={e.espacoKids} />
+              <FieldError id="espacoKids" msg={errorOf("espacoKids")} />
             </fieldset>
           </>
         )}
@@ -329,12 +426,10 @@ export function InscricaoForm() {
 
       <Section n={3} title="Cursos de interesse">
         <fieldset>
-          <legend className="text-muted">
-            Marque um ou mais cursos. *
-          </legend>
+          <legend className="text-muted">Marque um ou mais cursos. *</legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {cursosMulheres.map((c) => (
-              <label key={c.value} className={`${choice} justify-between`}>
+              <label key={c.value} className={`${choice} justify-between ${errorOf("cursos") ? choiceInvalid : ""}`}>
                 <span className="flex items-center gap-2">
                   <input type="checkbox" name="cursos" value={c.value} className="accent-brand" />
                   {c.value}
@@ -345,7 +440,7 @@ export function InscricaoForm() {
               </label>
             ))}
           </div>
-          <FieldError id="cursos" msg={e.cursos} />
+          <FieldError id="cursos" msg={errorOf("cursos")} />
         </fieldset>
         <div className="rounded-2xl border-[3px] border-line bg-bg-2 p-5 text-sm leading-relaxed text-muted">
           <strong className="block font-display text-base text-ink">
@@ -374,16 +469,19 @@ export function InscricaoForm() {
           contas e divulgação institucional do projeto. Meus dados serão usados
           apenas para a organização do projeto.
         </p>
-        <label className={`${choice} items-start`}>
-          <input type="checkbox" name="aceite" required className="mt-1 accent-brand" {...invalid("aceite")} />
+        <label className={`${choice} items-start ${errorOf("aceite") ? choiceInvalid : ""}`}>
+          <input type="checkbox" name="aceite" className="mt-1 accent-brand" {...invalid("aceite")} />
           Li e concordo com o termo de responsabilidade e uso de imagem. *
         </label>
-        <FieldError id="aceite" msg={e.aceite} />
+        <FieldError id="aceite" msg={errorOf("aceite")} />
       </Section>
 
-      {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-xl border-[3px] border-sky-soft bg-bg-2 p-4 font-bold text-sky-soft">
-          {state.message}
+      {banner && (
+        <p
+          role="alert"
+          className="rounded-xl border-[3px] border-red-400 bg-red-500/10 p-4 font-bold text-red-300"
+        >
+          {banner}
         </p>
       )}
 

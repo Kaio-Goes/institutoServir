@@ -1,20 +1,13 @@
 "use server";
 
 import {
-  cursosMulheres,
-  escolaridades,
-  estadosCivis,
-  isValidCpf,
+  maskCep,
+  maskRg,
   onlyDigits,
+  readInscricao,
+  validateInscricao,
   type InscricaoState,
 } from "@/lib/inscricao";
-
-const MAX_LEN = 200;
-
-function text(data: FormData, key: string) {
-  const value = data.get(key);
-  return typeof value === "string" ? value.trim().slice(0, MAX_LEN) : "";
-}
 
 // Evita que um valor digitado seja interpretado como fórmula na planilha.
 function safeCell(value: string) {
@@ -36,62 +29,16 @@ export async function enviarInscricaoMulheres(
   data: FormData,
 ): Promise<InscricaoState> {
   // Campo invisível: robôs costumam preenchê-lo, pessoas não.
-  if (text(data, "website")) {
+  if (data.get("website")) {
     return { status: "success", message: "Inscrição enviada!", errors: {} };
   }
 
-  const nome = text(data, "nome");
-  const nascimento = text(data, "nascimento");
-  const cpf = onlyDigits(text(data, "cpf"));
-  const rg = text(data, "rg");
-  const endereco = text(data, "endereco");
-  const bairro = text(data, "bairro");
-  const uf = text(data, "uf").toUpperCase().slice(0, 2);
-  const cep = text(data, "cep");
-  const telefone = onlyDigits(text(data, "telefone"));
-  const email = text(data, "email");
-  const estadoCivil = text(data, "estadoCivil");
-  const escolaridade = text(data, "escolaridade");
-  const escolaridadeOutro = text(data, "escolaridadeOutro");
-  const profissao = text(data, "profissao");
-  const filhos = text(data, "filhos");
-  const quantosFilhos = text(data, "quantosFilhos");
-  const idadesFilhos = text(data, "idadesFilhos");
-  const espacoKids = text(data, "espacoKids");
-  const cursos = data
-    .getAll("cursos")
-    .filter((c): c is string => typeof c === "string")
-    .filter((c) => cursosMulheres.some((opt) => opt.value === c));
-  const aceite = data.get("aceite") === "on";
-
-  const errors: InscricaoState["errors"] = {};
-  if (nome.length < 5 || !nome.includes(" "))
-    errors.nome = "Informe o nome completo.";
-  const birth = new Date(`${nascimento}T00:00:00`);
-  if (!nascimento || Number.isNaN(birth.getTime()) || birth > new Date())
-    errors.nascimento = "Informe uma data de nascimento válida.";
-  if (!isValidCpf(cpf)) errors.cpf = "CPF inválido.";
-  if (!endereco) errors.endereco = "Informe o endereço.";
-  if (!bairro) errors.bairro = "Informe o bairro / cidade.";
-  if (telefone.length < 10 || telefone.length > 11)
-    errors.telefone = "Informe o telefone com DDD.";
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    errors.email = "E-mail inválido.";
-  if (!estadosCivis.includes(estadoCivil as (typeof estadosCivis)[number]))
-    errors.estadoCivil = "Selecione o estado civil.";
-  if (!escolaridades.includes(escolaridade as (typeof escolaridades)[number]))
-    errors.escolaridade = "Selecione a escolaridade.";
-  if (filhos !== "Sim" && filhos !== "Não")
-    errors.filhos = "Informe se possui filhos.";
-  if (filhos === "Sim" && espacoKids !== "Sim" && espacoKids !== "Não")
-    errors.espacoKids = "Informe se precisa do Espaço Kids.";
-  if (cursos.length === 0) errors.cursos = "Escolha pelo menos um curso.";
-  if (!aceite) errors.aceite = "É preciso aceitar o termo para se inscrever.";
-
+  const v = readInscricao(data);
+  const errors = validateInscricao(v);
   if (Object.keys(errors).length > 0) {
     return {
       status: "error",
-      message: "Confira os campos destacados.",
+      message: "Confira os campos destacados em vermelho.",
       errors,
     };
   }
@@ -108,29 +55,30 @@ export async function enviarInscricaoMulheres(
     };
   }
 
+  const comFilhos = v.filhos === "Sim";
   const row = {
     projeto: "Mulheres que Transformam",
-    nome,
-    nascimento,
-    cpf: formatCpf(cpf),
-    rg,
-    endereco,
-    bairro,
-    uf: uf || "DF",
-    cep,
-    telefone: formatPhone(telefone),
-    email,
-    estadoCivil,
+    nome: v.nome,
+    nascimento: v.nascimento.split("-").reverse().join("/"),
+    cpf: formatCpf(onlyDigits(v.cpf)),
+    rg: v.rg ? maskRg(v.rg) : "",
+    endereco: v.endereco,
+    bairro: v.bairro,
+    uf: v.uf,
+    cep: v.cep ? maskCep(v.cep) : "",
+    telefone: formatPhone(onlyDigits(v.telefone)),
+    email: v.email.toLowerCase(),
+    estadoCivil: v.estadoCivil,
     escolaridade:
-      escolaridade === "Outro" && escolaridadeOutro
-        ? `Outro: ${escolaridadeOutro}`
-        : escolaridade,
-    profissao,
-    filhos,
-    quantosFilhos: filhos === "Sim" ? quantosFilhos : "",
-    idadesFilhos: filhos === "Sim" ? idadesFilhos : "",
-    espacoKids: filhos === "Sim" ? espacoKids : "Não",
-    cursos: cursos.join("; "),
+      v.escolaridade === "Outro"
+        ? `Outro: ${v.escolaridadeOutro}`
+        : v.escolaridade,
+    profissao: v.profissao,
+    filhos: v.filhos,
+    quantosFilhos: comFilhos ? v.quantosFilhos : "",
+    idadesFilhos: comFilhos ? v.idadesFilhos : "",
+    espacoKids: comFilhos ? v.espacoKids : "Não",
+    cursos: v.cursos.join("; "),
     aceiteTermo: "Sim",
   };
   const payload = Object.fromEntries(
@@ -153,7 +101,7 @@ export async function enviarInscricaoMulheres(
     if (result?.ok) {
       return {
         status: "success",
-        message: `Inscrição recebida, ${nome.split(" ")[0]}! A equipe entrará em contato pelo telefone informado.`,
+        message: `Inscrição recebida, ${v.nome.split(" ")[0]}! A equipe entrará em contato pelo telefone informado.`,
         errors: {},
       };
     }
