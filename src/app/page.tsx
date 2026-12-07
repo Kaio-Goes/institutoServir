@@ -206,13 +206,8 @@ export default function HomePage() {
                 Informações: {mulheresInscricoes.telefones}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
-                <ButtonLink
-                  href={`https://wa.me/${mulheresInscricoes.whatsappNumber}?text=${encodeURIComponent(
-                    "Olá! Quero fazer minha inscrição no projeto Mulheres que Transformam.",
-                  )}`}
-                  external
-                >
-                  <Icon name="whatsapp" className="h-5 w-5" />
+                <ButtonLink href="/inscricao/mulheres-que-transformam">
+                  <Icon name="check" className="h-5 w-5" />
                   Quero me inscrever
                 </ButtonLink>
                 <ButtonLink

@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/transparencia",
     "/doacao",
     "/contato",
+    "/inscricao/mulheres-que-transformam",
   ].map((path) => ({
     url: `${site.url}${path}`,
   }));

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
 import { ButtonLink, PageHero, Photo } from "@/components/ui";
 import { projects } from "@/lib/projects";
-import { mulheresInscricoes, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projetos sociais",
@@ -73,12 +73,7 @@ export default function ProjetosPage() {
                   Saiba mais
                 </ButtonLink>
                 {p.slug === "mulheres-que-transformam" && (
-                  <ButtonLink
-                    href={`https://wa.me/${mulheresInscricoes.whatsappNumber}?text=${encodeURIComponent(
-                      "Olá! Quero fazer minha inscrição no projeto Mulheres que Transformam.",
-                    )}`}
-                    external
-                  >
+                  <ButtonLink href="/inscricao/mulheres-que-transformam">
                     Quero me inscrever
                   </ButtonLink>
                 )}
