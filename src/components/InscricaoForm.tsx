@@ -1,6 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { enviarInscricaoMulheres } from "@/app/inscricao/actions";
 import { Icon } from "@/components/Icon";
 import {
@@ -64,11 +70,31 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
   );
 }
 
+// Com cacheComponents, o Next esconde a página ao navegar (React Activity) em
+// vez de desmontá-la, preservando o estado. Depois de uma inscrição enviada,
+// trocamos a key para que a ficha volte em branco quando a pessoa retornar.
 export function InscricaoForm() {
+  const [key, setKey] = useState(0);
+  return <Ficha key={key} setKey={setKey} />;
+}
+
+function Ficha({
+  setKey,
+}: Readonly<{
+  setKey: React.Dispatch<React.SetStateAction<number>>;
+}>) {
   const [state, formAction, pending] = useActionState(
     enviarInscricaoMulheres,
     initialInscricaoState,
   );
+  const enviada = state.status === "success";
+  const onReset = () => setKey((k) => k + 1);
+
+  // Ao sair da página após o envio, limpa a ficha para a próxima visita.
+  useLayoutEffect(() => {
+    if (!enviada) return;
+    return () => setKey((k) => k + 1);
+  }, [enviada, setKey]);
   const formRef = useRef<HTMLFormElement>(null);
   const [filhos, setFilhos] = useState("");
   const [escolaridade, setEscolaridade] = useState("");
@@ -156,6 +182,16 @@ export function InscricaoForm() {
         <p className="mt-6 text-muted">
           Dúvidas? {mulheresInscricoes.telefones}
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            onReset();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="toon-btn mt-8"
+        >
+          Fazer nova inscrição
+        </button>
       </div>
     );
   }
