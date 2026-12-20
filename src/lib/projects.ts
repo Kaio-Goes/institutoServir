@@ -13,12 +13,11 @@ export const projects: Project[] = [
   {
     slug: "mulheres-que-transformam",
     title: "Mulheres que Transformam",
-    tag: "Inscrições abertas",
+    tag: "Mulheres · Qualificação",
     summary:
-      "Cursos gratuitos de qualificação profissional, educação financeira e empreendedorismo para mulheres em Sobradinho II, com Espaço Kids para os filhos. Inscrições de 26 de novembro a 22 de dezembro.",
-    image: "/fotos/mulheres-transformam-inscricoes.png",
-    imageAlt:
-      "Flyer do projeto Mulheres que Transformam: inscrições abertas de 26 de novembro a 22 de dezembro",
+      "Cursos gratuitos de qualificação profissional, educação financeira e empreendedorismo para mulheres em Sobradinho II, com Espaço Kids para os filhos.",
+    image: "/logos/projeto-mulheres/logo-mulheres-que-transformam-vertical-fundo-claro.png",
+    imageAlt: "Logotipo do projeto Mulheres que Transformam",
     fit: "contain",
     gallery: [],
   },

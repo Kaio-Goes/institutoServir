@@ -72,11 +72,6 @@ export default function ProjetosPage() {
                 >
                   Saiba mais
                 </ButtonLink>
-                {p.slug === "mulheres-que-transformam" && (
-                  <ButtonLink href="/inscricao/mulheres-que-transformam">
-                    Quero me inscrever
-                  </ButtonLink>
-                )}
                 {(p.slug === "roda-de-conversa" ||
                   p.slug === "templos-fortes" ||
                   p.slug === "mulheres-que-transformam") && (

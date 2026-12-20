@@ -18,7 +18,7 @@ import {
   SectionHeading,
 } from "@/components/ui";
 import { galleryPhotos, projects } from "@/lib/projects";
-import { mulheresInscricoes, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 const facts = [
   { value: 60, label: "mulheres atendidas na Roda de Conversa" },
@@ -161,72 +161,6 @@ export default function HomePage() {
             </span>
           ))}
         </div>
-      </section>
-
-      <section
-        aria-label="Inscrições abertas"
-        className="mx-auto max-w-6xl px-5 pt-14"
-      >
-        <Reveal>
-          <div className="toon-frame relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_340px]">
-            <Sparkle className="absolute right-6 top-6 hidden h-8 w-8 animate-twinkle text-brand lg:block" />
-            <div>
-              <span className="toon-tag -rotate-2">Inscrições abertas</span>
-              <h2 className="mt-5 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-                Mulheres que Transformam:{" "}
-                <span className="text-brand">
-                  inscrições de {mulheresInscricoes.periodo}
-                </span>
-              </h2>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-                Cursos gratuitos de qualificação profissional, educação
-                financeira e empreendedorismo para mulheres. São 150 vagas em
-                Sobradinho II, com Espaço Kids para os filhos das participantes.
-              </p>
-              <h3 className="mt-6 font-display text-xl font-semibold text-ink">
-                Onde se inscrever
-              </h3>
-              <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {mulheresInscricoes.pontos.map((ponto) => (
-                  <li key={ponto.nome} className="flex gap-2">
-                    <Icon
-                      name="pin"
-                      className="mt-1 h-4 w-4 shrink-0 text-brand"
-                    />
-                    <span className="text-sm leading-snug text-muted">
-                      <strong className="block font-display text-base font-semibold text-ink">
-                        {ponto.nome}
-                      </strong>
-                      {ponto.endereco}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 font-display text-lg font-semibold text-ink">
-                Informações: {mulheresInscricoes.telefones}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <ButtonLink href="/inscricao/mulheres-que-transformam">
-                  <Icon name="check" className="h-5 w-5" />
-                  Quero me inscrever
-                </ButtonLink>
-                <ButtonLink
-                  href="/projetos#mulheres-que-transformam"
-                  variant="ghost"
-                >
-                  Conhecer o projeto
-                </ButtonLink>
-              </div>
-            </div>
-            <Photo
-              src="/fotos/mulheres-transformam-inscricoes.png"
-              alt="Flyer do projeto Mulheres que Transformam: inscrições abertas de 26 de novembro a 22 de dezembro"
-              fit="contain"
-              sizes="(min-width: 1024px) 340px, 80vw"
-              className="mx-auto aspect-[4/5] w-full max-w-[340px] rotate-2"
-            />
-          </div>
-        </Reveal>
       </section>
 
       <section
