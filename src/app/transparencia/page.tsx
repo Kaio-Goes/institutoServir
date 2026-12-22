@@ -7,10 +7,21 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Transparência",
   description:
-    "Prestação de contas do Instituto Servir: parcerias, valores, vigências e documentos oficiais dos projetos Roda de Conversa e Templos Fortes.",
+    "Prestação de contas do Instituto Servir: parcerias, valores, vigências e documentos oficiais dos projetos Tempos Fortes, Qualificação Profissional de Mulheres, Roda de Conversa e Templos Fortes.",
 };
 
 type Doc = { label: string; href: string };
+
+const esporteDocs: Doc[] = [
+  {
+    label: "Termo de Fomento nº 1171/2026 (7AAIDF/2026) – assinado",
+    href: "/docs/termo-de-fomento-esporte-1171.pdf",
+  },
+  {
+    label: "Painel Discricionárias e Legais – Transferegov.br",
+    href: "/docs/painel-discricionarias-e-legais.pdf",
+  },
+];
 
 const mulheresDocs: Doc[] = [
   {
@@ -104,6 +115,59 @@ export default function TransparenciaPage() {
       </PageHero>
 
       <div id="projetos" className="mx-auto max-w-5xl space-y-12 px-5 py-20">
+        <Reveal>
+          <article className="toon-frame p-8 sm:p-10">
+            <span className="toon-tag -rotate-2">
+              Ministério do Esporte · Termo de Fomento 7AAIDF/2026
+            </span>
+            <h2 className="mt-4 font-display text-3xl font-semibold text-ink sm:text-4xl">
+              Projeto Tempos Fortes no Distrito Federal
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted">
+              Implementação e desenvolvimento do Projeto Tempos Fortes no
+              Distrito Federal, parceria com o Ministério do Esporte para a
+              consecução de finalidade de interesse público, conforme o plano
+              de trabalho aprovado.
+            </p>
+            <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+              <Fact
+                label="Beneficiário"
+                value={`Instituto Bethel · CNPJ ${site.cnpj}`}
+              />
+              <Fact
+                label="Situação"
+                value="Em execução · Termo de Fomento assinado (01/12/2026 e 02/12/2026)"
+              />
+              <Fact
+                label="Termo de Fomento"
+                value="Ministério do Esporte nº 1171/2026 – Transferegov.br nº 7AAIDF/2026"
+              />
+              <Fact
+                label="Valor total"
+                value="R$ 245.000,00, em parcela única"
+              />
+              <Fact
+                label="Vigência"
+                value="12 meses a partir da assinatura (02/12/2026)"
+              />
+              <Fact
+                label="Órgão responsável"
+                value="Secretaria Nacional de Esporte Amador, Educação, Lazer e Inclusão Social · Ministério do Esporte"
+              />
+              <Fact label="Emenda parlamentar" value="44530006" />
+              <Fact
+                label="Processo administrativo (SEI)"
+                value="71000.082932/2026-58"
+              />
+              <Fact
+                label="Dotação orçamentária"
+                value="Ação 20JP · PTRES 262468 · UG 180073 · NE 2026NE001963"
+              />
+              <Fact label="Elemento de despesa" value="335041 · Fonte 1000000000" />
+            </dl>
+            <Docs docs={esporteDocs} />
+          </article>
+        </Reveal>
         <Reveal>
           <article className="toon-frame p-8 sm:p-10">
             <span className="toon-tag -rotate-2">
